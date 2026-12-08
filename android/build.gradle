@@ -1,0 +1,37 @@
+plugins {
+    id 'com.android.application' version '8.7.3'
+}
+android {
+    namespace 'com.synapse.apprentissage'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'com.synapse.apprentissage'
+        minSdk 26
+        targetSdk 35
+        versionCode 7
+        versionName '0.7'
+    }
+    sourceSets {
+        main.assets.srcDir layout.buildDirectory.dir('generated/synapseAssets')
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+dependencies {
+    implementation 'androidx.webkit:webkit:1.12.1'
+}
+def syncWebAssets = tasks.register('syncWebAssets', Sync) {
+    from(rootProject.projectDir.parentFile) {
+        include 'index.html', 'academy-v4.js', 'icon.svg', 'manifest.webmanifest'
+        filesMatching('index.html') {
+            filter { String line ->
+                line.replace('Version 0.6', 'Version 0.7 Android')
+                    .replace("<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});</script>", '')
+            }
+        }
+    }
+    into(layout.buildDirectory.dir('generated/synapseAssets'))
+}
+tasks.named('preBuild').configure { dependsOn(syncWebAssets) }
